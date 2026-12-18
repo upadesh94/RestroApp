@@ -17,8 +17,13 @@
 /.next/
 /out/
 
-# production
+# production & gradle/kotlin build artifacts
 /build
+**/build/
+**/.gradle/
+**/.kotlin/
+local.properties
+.idea/
 
 # misc
 .DS_Store

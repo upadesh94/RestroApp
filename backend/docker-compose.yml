@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dineloop-postgres
+    environment:
+      POSTGRES_DB: dineloop
+      POSTGRES_USER: dineloop
+      POSTGRES_PASSWORD: dineloop_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - dineloop_pgdata:/var/lib/postgresql/data
+      - ./src/main/resources/db/migration:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dineloop"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: dineloop-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+    container_name: dineloop-ktor
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      DATABASE_URL: "jdbc:postgresql://postgres:5432/dineloop"
+      DATABASE_USER: "dineloop"
+      DATABASE_PASSWORD: "dineloop_dev"
+      REDIS_URL: "redis://redis:6379"
+    ports:
+      - "8080:8080"
+
+volumes:
+  dineloop_pgdata:

@@ -1,26 +1,173 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #0e0c0b;
+  --bg-surface: #181513;
+  --bg-surface-elevated: #231e1b;
+  --bg-glass: rgba(26, 22, 19, 0.82);
+  --bg-pill: #241f1c;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #faf7f4;
+  --text-secondary: #b0a79f;
+  --text-muted: #756c64;
+
+  --accent-primary: #f58220;
+  --accent-primary-hover: #ff9438;
+  --accent-primary-text: #ffffff;
+  --accent-lime: #c6ff42;
+  --accent-coral: #ff6b4a;
+  --accent-glow: 0 10px 30px rgba(245, 130, 32, 0.34);
+
+  --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --nav-shadow: 0 -8px 32px rgba(0, 0, 0, 0.55);
+  --spotlight: radial-gradient(circle at 22% 0%, rgba(245, 130, 32, 0.17) 0%, transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(198, 255, 66, 0.06) 0%, transparent 38%);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f5f0e8;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ede6dc;
+  --bg-glass: rgba(255, 253, 249, 0.88);
+  --bg-pill: #ede7dd;
+  --border-subtle: rgba(59, 40, 30, 0.09);
+  --border-strong: rgba(59, 40, 30, 0.18);
+
+  --text-primary: #231812;
+  --text-secondary: #6e6157;
+  --text-muted: #998c82;
+
+  --accent-primary: #3b281e;
+  --accent-primary-hover: #2a1c15;
+  --accent-primary-text: #faf7f2;
+  --accent-lime: #3b281e;
+  --accent-coral: #c86d2d;
+  --accent-glow: 0 10px 26px rgba(59, 40, 30, 0.2);
+
+  --card-shadow: 0 10px 28px rgba(59, 40, 30, 0.07);
+  --nav-shadow: 0 -6px 24px rgba(59, 40, 30, 0.08);
+  --spotlight: radial-gradient(circle at 18% 0%, rgba(200, 109, 45, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(59, 40, 30, 0.05) 0%, transparent 38%);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dineloop-backdrop {
+  background-color: var(--bg-canvas);
+  background-image: var(--spotlight);
+  background-attachment: fixed;
+}
+
+.dl-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+}
+
+.dl-glass {
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-subtle);
+}
+
+.dl-pill {
+  background-color: var(--bg-pill);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.dl-btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-text);
+  box-shadow: var(--accent-glow);
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.dl-btn-primary:hover {
+  background-color: var(--accent-primary-hover);
+}
+
+.dl-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes fade-up-spring {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pop-bounce {
+  0% {
+    transform: scale(0.9);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up-spring 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop-bounce {
+  animation: pop-bounce 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dl-card {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
 }

@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "logo_ember.jpg",
+      "idiom" : "universal",
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

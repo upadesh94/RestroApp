@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "food_croissant.jpg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

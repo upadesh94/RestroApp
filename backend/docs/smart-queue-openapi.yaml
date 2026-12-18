@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  title: DineLoop Smart Queue API
+  version: 1.0.0
+  description: >
+    Virtual Queue, Server-Side Wait-Time Estimation, Pre-Order Ahead, and Restaurant Host Operations APIs
+    for the DineLoop multi-tenant platform.
+servers:
+  - url: http://localhost:8080
+    description: Local Ktor Backend
+
+paths:
+  /api/v1/smart-queue/restaurants:
+    get:
+      summary: Discover restaurants with live Smart Queue wait times
+      parameters:
+        - name: area
+          in: query
+          schema: { type: string }
+        - name: partySize
+          in: query
+          schema: { type: integer, default: 2 }
+      responses:
+        "200":
+          description: List of restaurants with live queue wait ranges and comparison metrics
+
+  /api/v1/smart-queue/restaurants/{restaurantId}:
+    get:
+      summary: Get live queue details for a single restaurant
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: partySize
+          in: query
+          schema: { type: integer, default: 2 }
+      responses:
+        "200":
+          description: Detailed queue session state, capacity breakdown, and wait estimate
+
+  /api/v1/smart-queue/tickets:
+    post:
+      summary: Join a restaurant's virtual queue remotely (transactional)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinQueueRequest"
+      responses:
+        "201":
+          description: Created queue ticket with unique token and initial wait range
+        "409":
+          description: Queue paused, closed, or customer already holds an active ticket
+
+  /api/v1/smart-queue/tickets/{ticketId}:
+    get:
+      summary: Get live queue ticket details, position, wait estimate, and pre-orders
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Current ticket snapshot
+
+  /api/v1/smart-queue/tickets/history:
+    get:
+      summary: Get customer virtual queue history
+      parameters:
+        - name: customerId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Historical and active tickets
+
+  /api/v1/smart-queue/tickets/{ticketId}/cancel:
+    post:
+      summary: Customer cancels their virtual queue ticket
+      responses:
+        "200":
+          description: Ticket cancelled and remaining queue recalculated
+
+  /api/v1/smart-queue/tickets/{ticketId}/confirm-arrival:
+    post:
+      summary: Customer confirms physical arrival at the restaurant
+      responses:
+        "200":
+          description: Arrival confirmed; host notified for immediate seating
+
+  /api/v1/smart-queue/tickets/{ticketId}/pre-order:
+    post:
+      summary: Submit an order-ahead pre-order tied to a virtual queue ticket
+      responses:
+        "201":
+          description: Pre-order recorded and queued with kitchen capacity checks
+
+  /api/v1/staff/smart-queue/{restaurantId}:
+    get:
+      summary: Staff/Manager live queue dashboard state (RBAC & tenant-isolated)
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: X-Staff-Role
+          in: header
+          required: true
+          schema: { type: string }
+        - name: X-Authorized-Restaurant-Id
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Active queue tickets, incoming requests, table grid, pre-orders, and wait analytics
+        "403":
+          description: Forbidden for unauthorized restaurant or role
+
+  /api/v1/staff/smart-queue/tickets/{ticketId}/accept:
+    post:
+      summary: Accept incoming queue request into active WAITING queue
+
+  /api/v1/staff/smart-queue/tickets/{ticketId}/reject:
+    post:
+      summary: Reject incoming queue request with optional reason
+
+  /api/v1/staff/smart-queue/tickets/{ticketId}/assign-table:
+    post:
+      summary: Assign an available table and call customer (starts arrival grace timer)
+
+  /api/v1/staff/smart-queue/tickets/{ticketId}/seat:
+    post:
+      summary: Seat party at assigned table and sync pre-order with KDS
+
+  /api/v1/staff/smart-queue/tickets/{ticketId}/no-show:
+    post:
+      summary: Mark called party as NO_SHOW and release held table
+
+  /api/v1/staff/smart-queue/sessions/{restaurantId}/pause:
+    post:
+      summary: Pause or resume virtual queue intake and update policies
+
+  /api/v1/staff/smart-queue/tables/{tableId}/release:
+    post:
+      summary: Release occupied table and trigger automatic wait-time recalculation
+
+  /api/v1/staff/smart-queue/pre-orders/{preOrderId}/send-to-kitchen:
+    post:
+      summary: Release queue pre-order to Kitchen Display System (KDS)
+
+components:
+  schemas:
+    JoinQueueRequest:
+      type: object
+      required: [restaurantId, customerId, customerName, customerPhone, partySize]
+      properties:
+        restaurantId: { type: string }
+        customerId: { type: string }
+        customerName: { type: string }
+        customerPhone: { type: string }
+        partySize: { type: integer, minimum: 1, maximum: 24 }
+        seatingPreference: { type: string, enum: [ANY, INDOOR, OUTDOOR, BOOTH] }
+        notes: { type: string }
+        fcmToken: { type: string }
